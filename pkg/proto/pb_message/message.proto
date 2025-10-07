@@ -1,0 +1,140 @@
+syntax = "proto3";
+
+package message;
+option go_package = "./message";
+
+// 消息服务
+service Message {
+  // 发送消息
+  rpc SendMessage(SendMessageReq) returns (SendMessageResp);
+  // 获取消息历史
+  rpc GetMessageHistory(GetMessageHistoryReq) returns (GetMessageHistoryResp);
+  // 获取会话列表
+  rpc GetConversationList(GetConversationListReq) returns (GetConversationListResp);
+  // 标记消息已读
+  rpc MarkMessageRead(MarkMessageReadReq) returns (MarkMessageReadResp);
+  // 撤回消息
+  rpc RecallMessage(RecallMessageReq) returns (RecallMessageResp);
+  // 处理消息（供consumer调用）
+  rpc ProcessMessage(ProcessMessageReq) returns (ProcessMessageResp);
+}
+
+// 发送消息请求
+message SendMessageReq {
+  int64 sender_id = 1;
+  int64 receiver_id = 2;
+  int64 group_id = 3;
+  int32 message_type = 4; // 1:文本 2:图片 3:语音 4:视频 5:文件
+  string content = 5;
+  string extra = 6; // 额外信息，如文件大小、时长等
+}
+
+// 发送消息响应
+message SendMessageResp {
+  int32 code = 1;
+  string message = 2;
+  int64 message_id = 3;
+  int64 timestamp = 4;
+}
+
+// 获取消息历史请求
+message GetMessageHistoryReq {
+  int64 user_id = 1;
+  int64 target_id = 2; // 对方用户ID或群组ID
+  int32 chat_type = 3; // 1:私聊 2:群聊
+  int64 last_message_id = 4; // 最后一条消息ID，用于分页
+  int32 limit = 5;
+}
+
+// 获取消息历史响应
+message GetMessageHistoryResp {
+  int32 code = 1;
+  string message = 2;
+  repeated MessageInfo messages = 3;
+  bool has_more = 4;
+}
+
+// 获取会话列表请求
+message GetConversationListReq {
+  int64 user_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+// 获取会话列表响应
+message GetConversationListResp {
+  int32 code = 1;
+  string message = 2;
+  repeated ConversationInfo conversations = 3;
+  int64 total = 4;
+}
+
+// 标记消息已读请求
+message MarkMessageReadReq {
+  int64 user_id = 1;
+  int64 target_id = 2;
+  int32 chat_type = 3;
+  int64 message_id = 4;
+}
+
+// 标记消息已读响应
+message MarkMessageReadResp {
+  int32 code = 1;
+  string message = 2;
+}
+
+// 撤回消息请求
+message RecallMessageReq {
+  int64 user_id = 1;
+  int64 message_id = 2;
+}
+
+// 撤回消息响应
+message RecallMessageResp {
+  int32 code = 1;
+  string message = 2;
+}
+
+// 消息信息
+message MessageInfo {
+  int64 id = 1;
+  int64 sender_id = 2;
+  int64 receiver_id = 3;
+  int64 group_id = 4;
+  int32 message_type = 5;
+  string content = 6;
+  string extra = 7;
+  int32 status = 8; // 1:正常 2:撤回
+  int64 created_at = 9;
+  int64 updated_at = 10;
+}
+
+// 会话信息
+message ConversationInfo {
+  int64 id = 1;
+  int64 user_id = 2;
+  int64 target_id = 3;
+  int32 chat_type = 4;
+  string last_message = 5;
+  int64 last_message_time = 6;
+  int32 unread_count = 7;
+  int64 created_at = 8;
+  int64 updated_at = 9;
+}
+
+// 处理消息请求（供consumer调用）
+message ProcessMessageReq {
+  int64 message_id = 1;
+  int64 sender_id = 2;
+  int64 receiver_id = 3;
+  int64 group_id = 4;
+  int32 message_type = 5;
+  string content = 6;
+  string extra = 7;
+}
+
+// 处理消息响应
+message ProcessMessageResp {
+  int32 code = 1;
+  string message = 2;
+}

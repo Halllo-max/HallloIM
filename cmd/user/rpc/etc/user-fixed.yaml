@@ -1,0 +1,19 @@
+Name: user.rpc
+ListenOn: 0.0.0.0:8080
+Mode: dev
+
+Database:
+  Host: localhost
+  Port: 3306
+  Username: root
+  Password: root
+  Database: im_db
+  Charset: utf8mb4
+  MaxIdleConns: 10
+  MaxOpenConns: 100
+  ConnMaxLifetime: 3600s
+
+Cache:
+  Host: localhost:6379
+  Pass: ""
+  DB: 0

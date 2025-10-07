@@ -1,0 +1,41 @@
+# cmd/user/rpc/etc/user.yaml
+name: user.rpc
+listenOn: 0.0.0.0:8080
+mode: dev
+
+# JWT 配置
+jwt:
+  secret: your-access-secret
+  expiration: 86400
+
+# MySQL 配置
+mysql_config:
+  host: localhost
+  port: 3306
+  username: root
+  password: root
+  database: im_db
+  charset: utf8mb4
+  max_idle_conns: 10
+  max_open_conns: 100
+  conn_max_lifetime: 3600
+
+# Redis 配置
+redis_config:
+  addr: 127.0.0.1:6379
+  password: "redis123"
+  db: 0
+  pool_size: 100
+  min_idle_conns: 10
+  dial_timeout: 5000000000  # 5s
+  read_timeout: 3000000000  # 3s 
+  write_timeout: 3000000000  # 3s
+
+# 日志配置
+log:
+  level: info
+  format: json
+  output: console
+  max_size: 100
+  max_backups: 10
+  max_age: 30

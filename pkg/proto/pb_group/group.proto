@@ -1,0 +1,87 @@
+// pkg/proto/pb_group/group.proto
+syntax = "proto3";
+
+package group;
+option go_package = "./group";
+
+service Group {
+  // 创建群组
+  rpc CreateGroup(CreateGroupReq) returns (CreateGroupResp);
+  // 加入群组
+  rpc JoinGroup(JoinGroupReq) returns (JoinGroupResp);
+  // 获取群组信息
+  rpc GetGroup(GetGroupReq) returns (GetGroupResp);
+  // 获取群组成员
+  rpc GetGroupMembers(GetGroupMembersReq) returns (GetGroupMembersResp);
+  // 获取用户群组列表
+  rpc GetUserGroups(GetUserGroupsReq) returns (GetUserGroupsResp);
+}
+
+message CreateGroupReq {
+  string name = 1;
+  string description = 2;
+  int64 owner_id = 3;
+}
+
+message CreateGroupResp {
+  int32 code = 1;
+  string message = 2;
+  int64 group_id = 3;
+}
+
+message JoinGroupReq {
+  int64 group_id = 1;
+  int64 user_id = 2;
+}
+
+message JoinGroupResp {
+  int32 code = 1;
+  string message = 2;
+}
+
+message GetGroupReq {
+  int64 group_id = 1;
+}
+
+message GetGroupResp {
+  int32 code = 1;
+  string message = 2;
+  GroupInfo group_info = 3;
+}
+
+message GetGroupMembersReq {
+  int64 group_id = 1;
+}
+
+message GetGroupMembersResp {
+  int32 code = 1;
+  string message = 2;
+  repeated GroupMember members = 3;
+}
+
+message GetUserGroupsReq {
+  int64 user_id = 1;
+}
+
+message GetUserGroupsResp {
+  int32 code = 1;
+  string message = 2;
+  repeated GroupInfo groups = 3;
+}
+
+message GroupInfo {
+  int64 id = 1;
+  string name = 2;
+  string description = 3;
+  int64 owner_id = 4;
+  int32 member_count = 5;
+  int64 created_at = 6;
+}
+
+message GroupMember {
+  int64 user_id = 1;
+  int64 group_id = 2;
+  int32 role = 3; // 1:成员 2:管理员 3:群主
+  string nickname = 4;
+  int64 joined_at = 5;
+}

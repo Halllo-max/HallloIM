@@ -1,0 +1,135 @@
+syntax = "proto3";
+
+package user;
+option go_package = "./user";
+
+// 用户服务
+service User {
+  // 用户注册
+  rpc Register(RegisterReq) returns (RegisterResp);
+  // 用户登录
+  rpc Login(LoginReq) returns (LoginResp);
+  // 获取用户信息
+  rpc GetUser(GetUserReq) returns (GetUserResp);
+  // 更新用户信息
+  rpc UpdateUser(UpdateUserReq) returns (UpdateUserResp);
+  // 获取用户列表
+  rpc GetUserList(GetUserListReq) returns (GetUserListResp);
+  // 添加好友
+  rpc AddFriend(AddFriendReq) returns (AddFriendResp);
+  // 获取好友列表
+  rpc GetFriendList(GetFriendListReq) returns (GetFriendListResp);
+}
+
+// 注册请求
+message RegisterReq {
+  string username = 1;
+  string password = 2;
+  string email = 3;
+}
+
+// 注册响应
+message RegisterResp {
+  int32 code = 1;
+  string message = 2;
+  UserInfo data = 3;
+}
+
+// 登录请求
+message LoginReq {
+  string username = 1;
+  string password = 2;
+}
+
+// 登录响应
+message LoginResp {
+  int32 code = 1;
+  string message = 2;
+  string token = 3;
+  UserInfo data = 4;
+}
+
+// 获取用户信息请求
+message GetUserReq {
+  int64 user_id = 1;
+}
+
+// 获取用户信息响应
+message GetUserResp {
+  int32 code = 1;
+  string message = 2;
+  UserInfo data = 3;
+}
+
+// 更新用户信息请求
+message UpdateUserReq {
+  int64 user_id = 1;
+  string email = 2;
+}
+
+// 更新用户信息响应
+message UpdateUserResp {
+  int32 code = 1;
+  string message = 2;
+}
+
+// 获取用户列表请求
+message GetUserListReq {
+  int32 page = 1;
+  int32 page_size = 2;
+  string keyword = 3;
+}
+
+// 获取用户列表响应
+message GetUserListResp {
+  int32 code = 1;
+  string message = 2;
+  repeated UserInfo users = 3;
+  int64 total = 4;
+}
+
+// 添加好友请求
+message AddFriendReq {
+  int64 user_id = 1;
+  int64 friend_id = 2;
+  string remark = 3;
+}
+
+// 添加好友响应
+message AddFriendResp {
+  int32 code = 1;
+  string message = 2;
+}
+
+// 获取好友列表请求
+message GetFriendListReq {
+  int64 user_id = 1;
+}
+
+// 获取好友列表响应
+message GetFriendListResp {
+  int32 code = 1;
+  string message = 2;
+  repeated FriendInfo friends = 3;
+}
+
+// 用户信息
+message UserInfo {
+  int64 id = 1;
+  string username = 2;
+  string email = 3;
+  int32 status = 4;
+  int64 created_at = 5;
+  int64 updated_at = 6;
+}
+
+// 好友信息
+message FriendInfo {
+  int64 id = 1;
+  int64 user_id = 2;
+  int64 friend_id = 3;
+  string remark = 4;
+  UserInfo friend_info = 5;
+  int32 status = 6; 
+  int64 created_at = 7;
+}

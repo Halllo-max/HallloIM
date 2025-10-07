@@ -1,0 +1,16 @@
+name: websocket
+mode: dev
+listen_on: 8082
+
+# Redis 配置
+redis_config:
+  addr: 127.0.0.1:6379
+  password: "redis123"
+  db: 0
+  pool_size: 100
+  min_idle_conns: 10
+  dial_timeout: "5s"  # 5s
+  read_timeout: "3s"  # 3s 
+  write_timeout: "3s"  # 3s
+
+

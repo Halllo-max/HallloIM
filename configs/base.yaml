@@ -1,0 +1,43 @@
+# IM 系统配置示例
+# 注意：每个服务有自己的配置文件，但可以共享基础配置
+
+# 基础配置（所有服务共享）
+mysql:
+  host: localhost
+  port: 3306
+  username: hallloim
+  password: password123
+  database: hallloim
+  charset: utf8mb4
+  max_idle_conns: 10
+  max_open_conns: 100
+  conn_max_lifetime: 3600s
+
+redis:
+  addr: localhost:6379
+  password: ""
+  db: 0
+  pool_size: 100
+  min_idle_conns: 10
+  dial_timeout: 5s
+  read_timeout: 3s
+  write_timeout: 3s
+
+rabbitmq:
+  url: amqp://guest:guest@localhost:5672/
+  exchange: hallloim_exchange
+  exchange_type: topic
+
+elasticsearch:
+  addresses:
+    - http://localhost:9200
+  username: ""
+  password: ""
+
+log:
+  level: info
+  format: json
+  output: stdout
+  max_size: 100
+  max_backups: 3
+  max_age: 7

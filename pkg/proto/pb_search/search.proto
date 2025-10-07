@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package search;
+option go_package = "./search";
+
+service Search {
+  // 搜索用户
+  rpc SearchUsers(SearchUsersReq) returns (SearchUsersResp);
+  // 搜索消息
+  rpc SearchMessages(SearchMessagesReq) returns (SearchMessagesResp);
+  // 索引用户
+  rpc IndexUser(IndexUserReq) returns (IndexUserResp);
+  // 索引消息
+  rpc IndexMessage(IndexMessageReq) returns (IndexMessageResp);
+}
+
+message SearchUsersReq {
+  string keyword = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message SearchUsersResp {
+  int32 code = 1;
+  string message = 2;
+  repeated UserSearchResult users = 3;
+}
+
+message SearchMessagesReq {
+  string keyword = 1;
+  int64 user_id = 2;
+  int64 conversation_id = 3;
+  int32 page = 4;
+  int32 page_size = 5;
+}
+
+message SearchMessagesResp {
+  int32 code = 1;
+  string message = 2;
+  repeated MessageSearchResult messages = 3;
+}
+
+message IndexUserReq {
+  int64 user_id = 1;
+  string username = 2;
+  string nickname = 3;
+  string email = 4;
+}
+
+message IndexUserResp {
+  int32 code = 1;
+  string message = 2;
+}
+
+message IndexMessageReq {
+  int64 message_id = 1;
+  string content = 2;
+  int64 sender_id = 3;
+  int64 conversation_id = 4;
+  int64 created_at = 5;
+}
+
+message IndexMessageResp {
+  int32 code = 1;
+  string message = 2;
+}
+
+message UserSearchResult {
+  int64 id = 1;
+  string username = 2;
+  string nickname = 3;
+  string avatar = 4;
+}
+
+message MessageSearchResult {
+  int64 id = 1;
+  string content = 2;
+  int64 sender_id = 3;
+  int64 conversation_id = 4;
+  int64 created_at = 5;
+}
+

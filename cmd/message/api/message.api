@@ -1,0 +1,131 @@
+// cmd/message/api/message.api
+syntax = "v1"
+
+info (
+	title:   "消息服务API"
+	desc:    "消息发送、历史查询、会话管理"
+	author:  "HallloIM"
+	version: "v1.0"
+)
+
+// JWT 认证
+@server (
+	jwt:    Auth
+	group:  message
+	prefix: /api/v1
+)
+service message-api {
+	// 发送消息
+	@handler sendMessage
+	post /message/send (SendMessageReq) returns (SendMessageResp)
+
+	// 获取消息历史
+	@handler getMessageHistory
+	get /message/history (GetMessageHistoryReq) returns (GetMessageHistoryResp)
+
+	// 标记消息已读
+	@handler markMessageRead
+	put /message/read (MarkMessageReadReq) returns (MarkMessageReadResp)
+
+	// 撤回消息
+	@handler recallMessage
+	delete /message/recall/:messageId (RecallMessageReq) returns (RecallMessageResp)
+
+	// 获取会话列表
+	@handler getConversations
+	get /message/conversations returns (GetConversationsResp)
+
+	// 获取未读消息数
+	@handler getUnreadCount
+	get /message/unread/count returns (GetUnreadCountResp)
+}
+
+// 请求和响应结构体
+type SendMessageReq {
+	ConversationId   int64  `json:"conversation_id" validate:"required"`
+	ConversationType int32  `json:"conversation_type" validate:"required"` // 1:单聊 2:群聊
+	Content          string `json:"content" validate:"required"`
+	MessageType      int32  `json:"message_type,default=1"` // 1:文本 2:图片 3:文件
+}
+
+type SendMessageResp {
+	Code    int32       `json:"code"`
+	Message string      `json:"message"`
+	Data    MessageInfo `json:"data,omitempty"`
+}
+
+type GetMessageHistoryReq {
+	ConversationId int64 `form:"conversation_id" validate:"required"`
+	Page           int32 `form:"page,default=1"`
+	PageSize       int32 `form:"page_size,default=20"`
+	LastMessageId  int64 `form:"last_message_id,optional"`
+}
+
+type GetMessageHistoryResp {
+	Code    int32       `json:"code"`
+	Message string      `json:"message"`
+	Data    MessageList `json:"data,omitempty"`
+}
+
+type MarkMessageReadReq {
+	ConversationId int64 `json:"conversation_id" validate:"required"`
+	MessageId      int64 `json:"message_id" validate:"required"`
+}
+
+type MarkMessageReadResp {
+	Code    int32  `json:"code"`
+	Message string `json:"message"`
+}
+
+type RecallMessageReq {
+	MessageId int64 `path:"message_id" validate:"required"`
+}
+
+type RecallMessageResp {
+	Code    int32  `json:"code"`
+	Message string `json:"message"`
+}
+
+type GetConversationsResp {
+	Code    int32              `json:"code"`
+	Message string             `json:"message"`
+	Data    []ConversationInfo `json:"data,omitempty"`
+}
+
+type GetUnreadCountResp {
+	Code    int32           `json:"code"`
+	Message string          `json:"message"`
+	Data    UnreadCountData `json:"data,omitempty"`
+}
+
+// 数据结构
+type MessageInfo {
+	Id             int64  `json:"id"`
+	ConversationId int64  `json:"conversation_id"`
+	SenderId       int64  `json:"sender_id"`
+	Content        string `json:"content"`
+	MessageType    int32  `json:"message_type"`
+	Status         int32  `json:"status"` // 1:正常 2:撤回
+	CreatedAt      int64  `json:"created_at"`
+}
+
+type MessageList {
+	Messages []MessageInfo `json:"messages"`
+	Total    int64         `json:"total"`
+	HasMore  bool          `json:"has_more"`
+}
+
+type ConversationInfo {
+	Id          int64       `json:"id"`
+	Type        int32       `json:"type"` // 1:单聊 2:群聊
+	Name        string      `json:"name"`
+	Avatar      string      `json:"avatar"`
+	LastMessage MessageInfo `json:"last_message"`
+	UnreadCount int32       `json:"unread_count"`
+	UpdatedAt   int64       `json:"updated_at"`
+}
+
+type UnreadCountData {
+	TotalCount int32 `json:"total_count"`
+}
+

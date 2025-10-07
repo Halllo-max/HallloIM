@@ -1,0 +1,31 @@
+# cmd/user/api/etc/user-api.yaml
+Name: user-api
+Host: 0.0.0.0
+Port: 8001
+Mode: dev
+
+# JWT 配置
+Auth:
+  AccessSecret: your-access-secret
+  AccessExpire: 86400
+
+# MySQL 配置 - 使用 DataSource 简化配置
+MySQL:
+  DataSource: root:password@tcp(localhost:3306)/hallloim?charset=utf8mb4&parseTime=True&loc=Local
+
+# Redis 配置 - go-zero 兼容格式
+Redis:
+  Addr: localhost:6379
+  Pass: "redis123"
+  DB: 0
+
+# RPC 客户端配置 - 使用直连方式
+UserRpc:
+  Endpoints:
+    - localhost:8080
+  Timeout: 5000
+
+# 日志配置
+Log:
+  Level: info
+  Format: json

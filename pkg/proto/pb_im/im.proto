@@ -1,0 +1,70 @@
+// pkg/proto/pb_im/im.proto
+syntax = "proto3";
+
+package im;
+option go_package = "./im";
+
+service IM {
+  // 用户上线
+  rpc UserOnline(UserOnlineReq) returns (UserOnlineResp);
+  // 用户下线
+  rpc UserOffline(UserOfflineReq) returns (UserOfflineResp);
+  // 推送消息到用户
+  rpc PushToUser(PushToUserReq) returns (PushToUserResp);
+  // 推送消息到群组
+  rpc PushToGroup(PushToGroupReq) returns (PushToGroupResp);
+  // 获取在线用户
+  rpc GetOnlineUsers(GetOnlineUsersReq) returns (GetOnlineUsersResp);
+}
+
+message UserOnlineReq {
+  int64 user_id = 1;
+  string device_id = 2;
+  string server_addr = 3;
+}
+
+message UserOnlineResp {
+  int32 code = 1;
+  string message = 2;
+}
+
+message UserOfflineReq {
+  int64 user_id = 1;
+  string device_id = 2;
+}
+
+message UserOfflineResp {
+  int32 code = 1;
+  string message = 2;
+}
+
+message PushToUserReq {
+  int64 user_id = 1;
+  string message_data = 2;
+}
+
+message PushToUserResp {
+  int32 code = 1;
+  string message = 2;
+}
+
+message PushToGroupReq {
+  int64 group_id = 1;
+  string message_data = 2;
+  repeated int64 exclude_users = 3; // 排除的用户ID
+}
+
+message PushToGroupResp {
+  int32 code = 1;
+  string message = 2;
+}
+
+message GetOnlineUsersReq {
+  repeated int64 user_ids = 1;
+}
+
+message GetOnlineUsersResp {
+  int32 code = 1;
+  string message = 2;
+  repeated int64 online_user_ids = 3;
+}

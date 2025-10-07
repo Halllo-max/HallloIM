@@ -1,0 +1,118 @@
+// cmd/user/api/user.api
+syntax = "v1"
+
+info (
+	title:   "用户服务API"
+	desc:    "用户注册、登录、信息管理"
+	author:  "HallloIM"
+	version: "v1.0"
+)
+
+// JWT 认证
+@server (
+	jwt:    Auth
+	group:  user
+	prefix: /api/v1
+)
+service user-api {
+	// 获取用户信息
+	@handler getUserInfo
+	get /user/info returns (GetUserInfoResp)
+
+	// 更新用户信息
+	@handler updateUserInfo
+	put /user/info (UpdateUserInfoReq) returns (UpdateUserInfoResp)
+
+	// 获取好友列表
+	@handler getFriendList
+	get /user/friends returns (GetFriendListResp)
+
+	// 添加好友
+	@handler addFriend
+	post /user/friends (AddFriendReq) returns (AddFriendResp)
+}
+
+// 无需认证的接口
+@server (
+	group:  auth
+	prefix: /api/v1
+)
+service user-api {
+	// 用户注册
+	@handler register
+	post /auth/register (RegisterReq) returns (RegisterResp)
+
+	// 用户登录
+	@handler login
+	post /auth/login (LoginReq) returns (LoginResp)
+}
+
+// 请求和响应结构体
+type RegisterReq {
+	Username string `json:"username" validate:"required,min=3,max=20"`
+	Password string `json:"password" validate:"required,min=6"`
+	Email    string `json:"email" validate:"required,email"`
+	Nickname string `json:"nickname,optional"`
+}
+
+type RegisterResp {
+	Code    int32    `json:"code"`
+	Message string   `json:"message"`
+	Data    UserInfo `json:"data,omitempty"`
+}
+
+type LoginReq {
+	Username string `json:"username" validate:"required"`
+	Password string `json:"password" validate:"required"`
+}
+
+type LoginResp {
+	Code    int32     `json:"code"`
+	Message string    `json:"message"`
+	Data    LoginData `json:"data,omitempty"`
+}
+
+type LoginData {
+	Token    string   `json:"token"`
+	UserInfo UserInfo `json:"user_info"`
+}
+
+type UserInfo {
+	Id       int64  `json:"id"`
+	Username string `json:"username"`
+	Email    string `json:"email"`
+	Nickname string `json:"nickname"`
+	Avatar   string `json:"avatar"`
+}
+
+type GetUserInfoResp {
+	Code    int32    `json:"code"`
+	Message string   `json:"message"`
+	Data    UserInfo `json:"data,omitempty"`
+}
+
+type UpdateUserInfoReq {
+	Nickname string `json:"nickname,optional"`
+	Avatar   string `json:"avatar,optional"`
+}
+
+type UpdateUserInfoResp {
+	Code    int32  `json:"code"`
+	Message string `json:"message"`
+}
+
+type AddFriendReq {
+	UserId int64 `json:"user_id" validate:"required"`
+}
+
+type AddFriendResp {
+	Code    int32  `json:"code"`
+	Message string `json:"message"`
+}
+
+type GetFriendListResp {
+	Code    int32      `json:"code"`
+	Message string     `json:"message"`
+	Data    []UserInfo `json:"data,omitempty"`
+}
+

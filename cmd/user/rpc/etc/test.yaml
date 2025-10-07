@@ -1,0 +1,9 @@
+# 简化配置
+Name: user.rpc
+ListenOn: 0.0.0.0:8080
+Mode: dev
+
+# 自定义配置
+TestDB:
+  host: localhost
+  port: 3306

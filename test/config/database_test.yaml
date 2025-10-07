@@ -1,0 +1,21 @@
+# test/config/database_test.yaml
+mysql:
+  host: localhost
+  port: 3306
+  username: root
+  password: root
+  database: im_db
+  charset: utf8mb4
+  max_idle_conns: 5
+  max_open_conns: 10
+  conn_max_lifetime: 3600s
+
+redis:
+  addr: localhost:6379
+  password: "redis123"
+  db: 0
+  pool_size: 5
+  min_idle_conns: 2
+  dial_timeout: 5s
+  read_timeout: 3s
+  write_timeout: 3s

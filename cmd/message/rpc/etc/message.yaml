@@ -1,0 +1,51 @@
+# cmd/message/rpc/etc/message.yaml
+name: message.rpc
+listenOn: 0.0.0.0:8081
+mode: dev
+
+mysql_config:
+  host: localhost
+  port: 3306
+  username: root
+  password: root
+  database: im_db
+  charset: utf8mb4
+  max_idle_conns: 10
+  max_open_conns: 100
+  conn_max_lifetime: "3600s"
+
+# Redis 配置
+redis_config:
+  addr: 127.0.0.1:6379
+  password: "redis123"
+  db: 0
+  pool_size: 100
+  min_idle_conns: 10
+  dial_timeout: "5s"  # 5s
+  read_timeout: "3s"  # 3s 
+  write_timeout: "3s"  # 3s
+
+# RabbitMQ 配置
+rabbitmq_config:
+  host: localhost
+  port: 5672
+  username: admin
+  password: admin
+  vhost: /
+  url: amqp://admin:admin@localhost:5672/
+  exchange: hallloim
+  exchange_type: topic
+
+# 日志配置
+log:
+  level: info
+  format: json
+  output: console
+  max_size: 100
+  max_backups: 10
+  max_age: 30
+
+message_rpc:
+  Endpoints:
+    - localhost:8081
+  Timeout: 5000
