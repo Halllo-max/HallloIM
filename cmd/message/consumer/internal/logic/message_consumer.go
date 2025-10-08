@@ -35,7 +35,7 @@ func (c *MessageConsumer) Start() {
 
 	// 声明交换机
 	err = ch.ExchangeDeclare(
-		"message_exchange", // name
+		"message_exchange_HallloIM", // name
 		"direct",           // type
 		true,               // durable
 		false,              // auto-deleted
@@ -50,7 +50,7 @@ func (c *MessageConsumer) Start() {
 
 	// 声明队列
 	q, err := ch.QueueDeclare(
-		"message_queue", // name
+		"message_queue_HallloIM", // name
 		true,            // durable
 		false,           // delete when unused
 		false,           // exclusive
@@ -66,7 +66,7 @@ func (c *MessageConsumer) Start() {
 	err = ch.QueueBind(
 		q.Name,             // queue name
 		"message.send",     // routing key
-		"message_exchange", // exchange
+		"message_exchange_HallloIM", // exchange
 		false,
 		nil,
 	)

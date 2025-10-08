@@ -123,7 +123,7 @@ func (l *SendMessageLogic) publishToRabbitMQ(routingKey string, body []byte) err
 
 	// 声明交换机
 	err = ch.ExchangeDeclare(
-		"message_exchange", // name
+		"message_exchange_HallloIM", // name
 		"direct",           // type
 		true,               // durable
 		false,              // auto-deleted
@@ -137,7 +137,7 @@ func (l *SendMessageLogic) publishToRabbitMQ(routingKey string, body []byte) err
 
 	// 声明队列
 	q, err := ch.QueueDeclare(
-		"message_queue", // name
+		"message_queue_HallloIM", // name
 		true,            // durable
 		false,           // delete when unused
 		false,           // exclusive
@@ -152,7 +152,7 @@ func (l *SendMessageLogic) publishToRabbitMQ(routingKey string, body []byte) err
 	err = ch.QueueBind(
 		q.Name,             // queue name
 		routingKey,         // routing key
-		"message_exchange", // exchange
+		"message_exchange_HallloIM", // exchange
 		false,
 		nil,
 	)
@@ -163,7 +163,7 @@ func (l *SendMessageLogic) publishToRabbitMQ(routingKey string, body []byte) err
 	// 发布消息
 	err = ch.PublishWithContext(
 		l.ctx,
-		"message_exchange", // exchange
+		"message_exchange_HallloIM", // exchange
 		routingKey,         // routing key
 		false,              // mandatory
 		false,              // immediate
