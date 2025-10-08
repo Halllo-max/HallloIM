@@ -1,7 +1,7 @@
 package logic
 
 import (
-	"HallloIM/cmd/message/rpc/internal/model"
+	"HallloIM/cmd/message/model"
 	"HallloIM/cmd/message/rpc/internal/svc"
 	"HallloIM/pkg/proto/pb_message/message"
 	"HallloIM/pkg/util"

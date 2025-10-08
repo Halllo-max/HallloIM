@@ -6,27 +6,12 @@ import (
 	"encoding/json"
 	"log"
 	"time"
-
+	"HallloIM/cmd/message/model"
 	"github.com/rabbitmq/amqp091-go"
 	"github.com/zeromicro/go-zero/core/logx"
 )
 
-type Message struct {
-	ID          int64     `gorm:"column:id;primaryKey"`
-	SenderID    int64     `gorm:"column:sender_id;not null;index"`
-	ReceiverID  int64     `gorm:"column:receiver_id;index"` // 私聊时使用
-	GroupID     int64     `gorm:"column:group_id;index"`    // 群聊时使用
-	MessageType int32     `gorm:"column:message_type;not null"`
-	Content     string    `gorm:"column:content;type:text"`
-	Extra       string    `gorm:"column:extra;type:text"`
-	Status      int32     `gorm:"column:status;default:1"`
-	CreatedAt   time.Time `gorm:"column:created_at;autoCreateTime"`
-	UpdatedAt   time.Time `gorm:"column:updated_at;autoUpdateTime"`
-}
 
-func (Message) TableName() string {
-	return "messages_im"
-}
 
 type MessageConsumer struct {
 	svcCtx *svc.ServiceContext
@@ -150,7 +135,7 @@ func (c *MessageConsumer) processSendMessage(msg map[string]interface{}, d amqp0
 	timestamp, _ := msg["timestamp"].(float64)
 
 	// 创建消息记录
-	message := Message{
+	message := model.Message{
 		ID:          int64(messageId),
 		SenderID:    int64(senderId),
 		ReceiverID:  int64(receiverId),
