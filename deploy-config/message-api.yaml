@@ -1,0 +1,48 @@
+# cmd/message/api/etc/message-api.yaml
+Name: message-api
+Host: 0.0.0.0
+Port: 8002
+Mode: dev
+
+# JWT 配置
+Auth:
+  AccessSecret: your-access-secret
+  AccessExpire: 86400
+
+# MySQL 配置
+MySQL:
+  DataSource: root:password@tcp(host.docker.internal:3306)/hallloim?charset=utf8mb4&parseTime=True&loc=Local
+
+
+# Redis 配置
+Redis:
+  Addr: host.docker.internal:6379
+  Pass: "redis123"
+  DB: 0
+
+# RPC 客户端配置
+MessageRpc:
+  Endpoints:
+    - message-rpc:8081
+  Timeout: 5000
+
+UserRpc:
+  Endpoints:
+    - user-rpc:8080
+  Timeout: 5000
+
+IMRpc:
+  Endpoints:
+    - user-rpc:8080
+  Timeout: 5000
+
+# RabbitMQ 配置
+RabbitMQ:
+  URL: amqp://guest:guest@host.docker.internal:5672/
+  Exchange: hallloim
+  ExchangeType: topic
+
+# 日志配置
+Log:
+  Level: info
+  Format: json

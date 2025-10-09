@@ -7,10 +7,17 @@ import (
 	"HallloIM/pkg/util"
 	"context"
 	"encoding/json"
+	"fmt"
+	"sync"
 	"time"
 
 	"github.com/rabbitmq/amqp091-go"
 	"github.com/zeromicro/go-zero/core/logx"
+)
+
+const (
+	NormalExchange   = "message_exchange_HallloIM"
+	NormalQueue      = "message_queue_HallloIM"
 )
 
 type SendMessageLogic struct {
@@ -121,15 +128,65 @@ func (l *SendMessageLogic) publishToRabbitMQ(routingKey string, body []byte) err
 	}
 	defer ch.Close()
 
+	// 启用confirm模式
+	if err := ch.Confirm(false); err != nil {
+		return err
+	}
+	// 设置confirm回调
+	confirms := ch.NotifyPublish(make(chan amqp091.Confirmation, 1))
+
+	// 线程安全有序的哈希表，用于存放消息的序号以及内容
+	messageMap := make(map[uint64]string)
+	var mu sync.Mutex
+
+	// 消息确认成功回调（异步处理）
+	go func() {
+		for confirm := range confirms {
+			mu.Lock()
+			message, exists := messageMap[confirm.DeliveryTag]
+			if exists {
+				delete(messageMap, confirm.DeliveryTag)
+			}
+			mu.Unlock()
+
+			if confirm.Ack {
+				l.Logger.Infof("消息 %d 已确认发布", confirm.DeliveryTag)
+			} else {
+				l.Logger.Errorf("消息 %d 未确认发布: %s", confirm.DeliveryTag, message)
+			}
+		}
+	}()
+
+	// 发布消息
+	err = ch.PublishWithContext(
+		l.ctx,
+		NormalExchange, // exchange
+		routingKey,                  // routing key
+		false,                       // mandatory
+		false,                       // immediate
+		amqp091.Publishing{
+			ContentType: "application/json",
+			Body:        body,
+		})
+	if err != nil {
+		return err
+	}
+
+	// 等待确认
+	confirmed := <-confirms
+	if !confirmed.Ack {
+		return fmt.Errorf("message not confirmed by RabbitMQ")
+	}
+
 	// 声明交换机
 	err = ch.ExchangeDeclare(
-		"message_exchange_HallloIM", // name
-		"direct",           // type
-		true,               // durable
-		false,              // auto-deleted
-		false,              // internal
-		false,              // no-wait
-		nil,                // arguments
+		NormalExchange, // name
+		"direct",                    // type
+		true,                        // durable
+		false,                       // auto-deleted
+		false,                       // internal
+		false,                       // no-wait
+		nil,                         // arguments
 	)
 	if err != nil {
 		return err
@@ -137,12 +194,12 @@ func (l *SendMessageLogic) publishToRabbitMQ(routingKey string, body []byte) err
 
 	// 声明队列
 	q, err := ch.QueueDeclare(
-		"message_queue_HallloIM", // name
-		true,            // durable
-		false,           // delete when unused
-		false,           // exclusive
-		false,           // no-wait
-		nil,             // arguments
+		NormalQueue, // name
+		true,                     // durable
+		false,                    // delete when unused
+		false,                    // exclusive
+		false,                    // no-wait
+		nil,
 	)
 	if err != nil {
 		return err
@@ -150,9 +207,9 @@ func (l *SendMessageLogic) publishToRabbitMQ(routingKey string, body []byte) err
 
 	// 绑定队列到交换机
 	err = ch.QueueBind(
-		q.Name,             // queue name
-		routingKey,         // routing key
-		"message_exchange_HallloIM", // exchange
+		q.Name,                      // queue name
+		routingKey,                  // routing key
+		NormalExchange, // exchange
 		false,
 		nil,
 	)
@@ -163,10 +220,10 @@ func (l *SendMessageLogic) publishToRabbitMQ(routingKey string, body []byte) err
 	// 发布消息
 	err = ch.PublishWithContext(
 		l.ctx,
-		"message_exchange_HallloIM", // exchange
-		routingKey,         // routing key
-		false,              // mandatory
-		false,              // immediate
+		NormalExchange, // exchange
+		routingKey,                  // routing key
+		false,                       // mandatory
+		false,                       // immediate
 		amqp091.Publishing{
 			ContentType: "application/json",
 			Body:        body,
@@ -174,6 +231,12 @@ func (l *SendMessageLogic) publishToRabbitMQ(routingKey string, body []byte) err
 	if err != nil {
 		return err
 	}
+
+	// 记录消息序号和内容
+	seqNo := ch.GetNextPublishSeqNo()
+	mu.Lock()
+	messageMap[seqNo] = string(body) // 存储消息内容用于nack时输出
+	mu.Unlock()
 
 	return nil
 }
